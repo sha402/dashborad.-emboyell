@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم موظفي شركة المقاولات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🏗️</div>
+      <div><b>CONSTRUCT</b><small>Employee System</small></div>
+    </div>
+
+    <nav>
+      <button class="nav-link active" data-page="dashboard">📊 <span>لوحة التحكم</span></button>
+      <button class="nav-link" data-page="employees">👥 <span>الموظفين</span></button>
+      <button class="nav-link" data-page="attendance">🕒 <span>الحضور والانصراف</span></button>
+      <button class="nav-link" data-page="projects">🏢 <span>المشاريع</span></button>
+    </nav>
+
+    <button class="theme-btn" id="themeBtn">🌙 الوضع الليلي</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="mobile-title">🏗️ CONSTRUCT</div>
+        <h1 id="pageTitle">لوحة التحكم</h1>
+        <p>إدارة ومتابعة موظفي شركة المقاولات</p>
+      </div>
+      <button class="add-btn" id="addEmployeeBtn">＋ إضافة موظف</button>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="stats">
+        <article class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div><span>إجمالي الموظفين</span><strong id="totalEmployees">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <div><span>الحاضرون</span><strong id="presentEmployees">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon red">×</div>
+          <div><span>الغائبون</span><strong id="absentEmployees">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon yellow">☀</div>
+          <div><span>في إجازة</span><strong id="leaveEmployees">0</strong></div>
+        </article>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-title"><h2>حالة الموظفين</h2><span>اليوم</span></div>
+          <canvas id="statusChart"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>الموظفون حسب القسم</h2><span>الإجمالي</span></div>
+          <canvas id="departmentChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel recent-panel">
+        <div class="panel-title"><h2>آخر الموظفين</h2><button class="text-btn" id="viewEmployees">عرض الكل ←</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الكود</th><th>الاسم</th><th>الوظيفة</th><th>المشروع</th><th>الحالة</th></tr></thead>
+            <tbody id="recentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="employees">
+      <div class="panel">
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="🔎 ابحث بالاسم أو الكود أو الوظيفة...">
+          <select id="statusFilter">
+            <option value="">كل الحالات</option>
+            <option value="حاضر">حاضر</option>
+            <option value="غائب">غائب</option>
+            <option value="إجازة">إجازة</option>
+          </select>
+          <select id="projectFilter"><option value="">كل المشاريع</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الكود</th><th>الموظف</th><th>الوظيفة</th><th>القسم</th><th>المشروع</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="employeeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="attendance">
+      <div class="panel">
+        <div class="panel-title"><h2>سجل الحضور والانصراف</h2><span id="today"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الموظف</th><th>القسم</th><th>المشروع</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th></tr></thead>
+            <tbody id="attendanceTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="projects">
+      <div class="project-grid" id="projectGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="employeeModal">
+    <div class="modal-box">
+      <button class="close-btn" id="closeModal">×</button>
+      <h2 id="modalTitle">إضافة موظف</h2>
+      <p>أدخل بيانات الموظف ثم اضغط حفظ.</p>
+
+      <form id="employeeForm">
+        <input type="hidden" id="employeeId">
+        <div class="form-grid">
+          <label>كود الموظف<input id="code" required placeholder="EMP-006"></label>
+          <label>اسم الموظف<input id="name" required placeholder="أحمد محمد"></label>
+          <label>الوظيفة<input id="job" required placeholder="مهندس موقع"></label>
+          <label>القسم<input id="department" required placeholder="الهندسة"></label>
+          <label>المشروع<input id="project" required placeholder="مشروع القاهرة"></label>
+          <label>رقم الهاتف<input id="phone" placeholder="01000000000"></label>
+          <label>تاريخ التعيين<input id="hireDate" type="date"></label>
+          <label>الراتب<input id="salary" type="number" min="0" placeholder="15000"></label>
+          <label>موعد الحضور<input id="attendance" type="time"></label>
+          <label>موعد الانصراف<input id="leaving" type="time"></label>
+          <label>الحالة
+            <select id="status">
+              <option>حاضر</option><option>غائب</option><option>إجازة</option>
+            </select>
+          </label>
+        </div>
+        <button class="save-btn" type="submit">💾 حفظ البيانات</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
